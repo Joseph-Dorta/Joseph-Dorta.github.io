@@ -1,0 +1,100 @@
+[
+  {
+    "objectID": "tda.html",
+    "href": "tda.html",
+    "title": "Topological Data Analysis",
+    "section": "",
+    "text": "Topological data analysis (TDA) studies the shape of data. It asks which features, such as connected groups or loops, persist as we change the scale at which we look. Those features can reveal structure that is difficult to see in a table or a single plot."
+  },
+  {
+    "objectID": "tda.html#teaching",
+    "href": "tda.html#teaching",
+    "title": "Topological Data Analysis",
+    "section": "Teaching",
+    "text": "Teaching\nI taught and directed Introduction to Topological Data Analysis at West Point in 2026. TDA was also one of the research pathways I developed for the Short Research Experience for Undergraduates (SREU). Students investigated open questions with faculty guidance and presented their work at the 2026 MAA MathFest."
+  },
+  {
+    "objectID": "tda.html#research-interests",
+    "href": "tda.html#research-interests",
+    "title": "Topological Data Analysis",
+    "section": "Research interests",
+    "text": "Research interests\nI’m interested in using topological methods alongside statistical and machine learning tools. A question that motivates this work is whether the patterns we find persist when the data are noisy, incomplete, or represented in different ways.\nMore about my research · ORCID"
+  },
+  {
+    "objectID": "research.html",
+    "href": "research.html",
+    "title": "Research & Projects",
+    "section": "",
+    "text": "My work draws on geometric representation theory, hyperplane arrangements, algebraic geometry, and algebraic K-theory. I am also interested in algebraic reasoning in teaching, mathematical modeling, and connections between mathematics, art, and literature."
+  },
+  {
+    "objectID": "research.html#publications-and-works-in-progress",
+    "href": "research.html#publications-and-works-in-progress",
+    "title": "Research & Projects",
+    "section": "Publications and works in progress",
+    "text": "Publications and works in progress\n\nMonoidal structures on generalized polynomial categories\nWith Samantha Jarvis and Nelson Niu. Proceedings of the 6th International Applied Category Theory Conference. arXiv:2305.05655\n\n\nThe generalized modular Springer correspondence for the symplectic group\nIn preparation.\n\n\nInteresting representations of hyperplane arrangements\nWith Yongho Lee. In preparation."
+  },
+  {
+    "objectID": "research.html#mathematics-in-art-and-literature",
+    "href": "research.html#mathematics-in-art-and-literature",
+    "title": "Research & Projects",
+    "section": "Mathematics in art and literature",
+    "text": "Mathematics in art and literature\n\nMathematical Nabokov\nIn preparation."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Joseph Dorta",
+    "section": "",
+    "text": "Joseph Dorta\n    Assistant Professor of Mathematical SciencesUnited States Military Academy\n  \n\n  \n    \n      About Me\n      Background, research interests, and profiles\n    \n    \n      MA371 – Linear Algebra\n      Course projects and resources\n    \n    \n      Topological Data Analysis\n      The shape of data, teaching, and research"
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About Me",
+    "section": "",
+    "text": "I am an assistant professor in the Department of Mathematical Sciences at the United States Military Academy, West Point.\nI earned my bachelor’s and master’s degrees in mathematics at the University of Georgia and my PhD in mathematics at Louisiana State University, where Pramod Achar advised my work in geometric representation theory.\nAt West Point, I teach courses such as Linear Algebra and Applications and Introduction to Topological Data Analysis. I also mentor cadet research and designed the Short Research Experience for Undergraduates (SREU), with pathways in topological data analysis and dynamical systems and chaos."
+  },
+  {
+    "objectID": "about.html#research-interests",
+    "href": "about.html#research-interests",
+    "title": "About Me",
+    "section": "Research interests",
+    "text": "Research interests\n\nGeometric representation theory\nHyperplane arrangements\nAlgebraic geometry and algebraic K-theory\nDiophantine geometry\nData science and mathematical modeling\nAlgebraic reasoning in teaching\nMathematics in art and literature, with a particular interest in Russian literature\nMilitary science and technology"
+  },
+  {
+    "objectID": "about.html#professional-profiles",
+    "href": "about.html#professional-profiles",
+    "title": "About Me",
+    "section": "Professional profiles",
+    "text": "Professional profiles\n\nWest Point faculty profile\nORCID\nSelected research and publications"
+  },
+  {
+    "objectID": "teaching.html",
+    "href": "teaching.html",
+    "title": "Teaching",
+    "section": "",
+    "text": "Teaching is a central part of my work. I am especially interested in helping students develop algebraic reasoning and in using mathematical modeling to connect theory with meaningful questions."
+  },
+  {
+    "objectID": "teaching.html#ma371-linear-algebra-and-applications",
+    "href": "teaching.html#ma371-linear-algebra-and-applications",
+    "title": "Teaching",
+    "section": "MA371: Linear Algebra and Applications",
+    "text": "MA371: Linear Algebra and Applications\n\nCourse materials\nProject 1\nProject 2"
+  },
+  {
+    "objectID": "teaching.html#selected-teaching-experience",
+    "href": "teaching.html#selected-teaching-experience",
+    "title": "Teaching",
+    "section": "Selected teaching experience",
+    "text": "Selected teaching experience\n\nCalculus II (MATH 1552), Louisiana State University — Spring 2024\nCalculus I (MATH 1550), Louisiana State University — Fall 2023\nGeometry, Reasoning, and Measurement (MATH 1202), Louisiana State University — Spring 2023\nNumber Sense and Problem Solving (MATH 1201), Louisiana State University — Spring 2022\nGraduate teaching assistant, University of Georgia — Precalculus and Calculus I, 2016–2018"
+  },
+  {
+    "objectID": "teaching.html#outreach-and-mentoring",
+    "href": "teaching.html#outreach-and-mentoring",
+    "title": "Teaching",
+    "section": "Outreach and mentoring",
+    "text": "Outreach and mentoring\nFrom 2018 to 2022, I held a Louisiana Board of Regents Fellowship focused on community outreach and research."
+  }
+]

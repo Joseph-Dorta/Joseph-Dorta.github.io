@@ -1,0 +1,263 @@
+:root {
+  --ink: #15243a;
+  --muted: #52606d;
+  --navy: #101e35;
+  --navy-soft: #1c2d46;
+  --gold: #c7a85c;
+  --gold-light: #e1c87d;
+  --paper: #fbfcfd;
+  --rule: #d9e0e6;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1.03rem;
+  line-height: 1.7;
+}
+
+.navbar {
+  background: var(--navy) !important;
+  border-bottom: 1px solid rgba(199, 168, 92, 0.35);
+  padding-top: 0.9rem;
+  padding-bottom: 0.9rem;
+}
+
+.navbar-brand {
+  color: var(--gold-light) !important;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.nav-link {
+  color: #f2f4f7 !important;
+  font-size: 0.94rem;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--gold-light) !important;
+}
+
+body:has(.directory-home) {
+  background: #0c1727;
+  color: #f7f1e6;
+}
+
+#quarto-content:has(.directory-home) {
+  display: block;
+  padding: 0;
+}
+
+#quarto-content > main:has(.directory-home) {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+#quarto-content:has(.directory-home) #title-block-header {
+  display: none;
+}
+
+.directory-home {
+  display: grid;
+  grid-template-columns: minmax(17rem, 0.8fr) minmax(0, 1.4fr);
+  grid-template-areas: "intro art" "links art";
+  align-items: center;
+  column-gap: clamp(2rem, 5vw, 5.5rem);
+  row-gap: 1.75rem;
+  max-width: 88rem;
+  margin-inline: auto;
+  padding: clamp(2rem, 5vw, 5rem) clamp(1.25rem, 5.5vw, 5rem);
+}
+
+.directory-intro {
+  grid-area: intro;
+  align-self: end;
+}
+
+.directory-intro h1 {
+  color: #f5e5bd;
+  font-size: clamp(2.85rem, 5.4vw, 5.65rem);
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  line-height: 1.03;
+  margin: 0 0 1rem;
+}
+
+.directory-intro p {
+  color: #c2cbd8;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.directory-links {
+  grid-area: links;
+  align-self: start;
+  border-top: 1px solid #485062;
+}
+
+.directory-link {
+  display: block;
+  padding: 0.8rem 0.95rem 0.9rem;
+  border-bottom: 1px solid #485062;
+  border-left: 2px solid transparent;
+  color: #f8f1e3;
+  text-decoration: none;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.directory-link-title,
+.directory-link-detail {
+  display: block;
+}
+
+.directory-link-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.2rem, 1.9vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.26;
+}
+
+.directory-link-detail {
+  color: #bcc7d7;
+  font-size: 0.91rem;
+  margin-top: 0.2rem;
+}
+
+.directory-link:is(:hover, :focus-visible) {
+  color: #ffe5a9;
+  background-color: #1b2a40;
+  border-left-color: #e1c078;
+}
+
+.directory-link:focus-visible {
+  outline: 2px solid #e1c078;
+  outline-offset: -2px;
+}
+
+.directory-art {
+  grid-area: art;
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1;
+  align-self: center;
+  overflow: hidden;
+  margin: 0;
+  border: 1px solid rgba(230, 195, 133, 0.37);
+  border-radius: 0.3rem;
+  box-shadow: 0 1.25rem 3.8rem rgba(1, 8, 18, 0.48);
+}
+
+.directory-art img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.directory-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse var(--spot-width, 24%) var(--spot-height, 24%) at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(255, 213, 134, 0.17) 0%,
+    transparent 54%,
+    rgba(1, 6, 14, 0.72) 135%
+  );
+  transition: opacity 200ms ease;
+}
+
+.directory-home:has([data-topic="about"]:is(:hover, :focus-visible)) .directory-art {
+  --spot-x: 32%;
+  --spot-y: 84%;
+  --spot-width: 31%;
+  --spot-height: 17%;
+}
+
+.directory-home:has([data-topic="linear-algebra"]:is(:hover, :focus-visible)) .directory-art {
+  --spot-x: 91%;
+  --spot-y: 59%;
+  --spot-width: 16%;
+  --spot-height: 21%;
+}
+
+.directory-home:has([data-topic="tda"]:is(:hover, :focus-visible)) .directory-art {
+  --spot-x: 50%;
+  --spot-y: 35%;
+  --spot-width: 34%;
+  --spot-height: 27%;
+}
+
+.directory-home:has(.directory-link:is(:hover, :focus-visible)) .directory-art::after {
+  opacity: 1;
+}
+
+body:has(.directory-home) footer .nav-footer {
+  background: #0c1727;
+  color: #bbc5d3;
+  border-top: 1px solid #354254;
+}
+
+h1, h2, h3 {
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+}
+
+h2 {
+  margin-top: 2.75rem;
+}
+
+.grid h3 {
+  font-size: 1.35rem;
+  margin-bottom: 0.35rem;
+}
+
+.grid h3 a {
+  color: var(--ink);
+  text-decoration-color: var(--gold);
+  text-underline-offset: 0.18em;
+}
+
+.grid .g-col-md-4 {
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-top: 4px solid var(--gold);
+  border-radius: 0.15rem;
+  margin-top: 1rem;
+  padding: 1.2rem 1.3rem 0.5rem;
+}
+
+.quarto-title-block .quarto-title-banner {
+  background: var(--navy);
+  color: #fff;
+}
+
+.quarto-title-block .title {
+  color: var(--gold-light);
+}
+
+#TOC {
+  border-left-color: var(--rule);
+}
+
+@media (max-width: 760px) {
+  .directory-home {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "intro" "art" "links";
+    max-width: 36rem;
+    row-gap: 1.35rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .directory-link,
+  .directory-art::after {
+    transition: none;
+  }
+}

@@ -1,0 +1,209 @@
+\usepackage[usenames]{color}
+\usepackage{verbatim}
+\usepackage{multirow}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{amssymb,amsthm}
+\usepackage{amsmath}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[left=1in,top=1in,right=1in,bottom=1in,letterpaper]{geometry}
+\usepackage{dirtytalk}
+\usepackage{hyperref}
+\usepackage{mathtools}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathrsfs}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{subfigure}
+\usepackage{multicol}
+\usepackage[normalem]{ulem} % to use \sout
+\usepackage{array}
+\usepackage[shortlabels]{enumitem}
+\usepackage[normalem]{ulem}
+\usepackage{subfigure}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{pgfplots}
+\pgfplotsset{width=10cm,compat=1.9}
+\usepgfplotslibrary{external}
+\tikzexternalize
+
+%\usepackage{fullpage}
+%\usepackage[top=1cm, bottom=3cm, left=3.0cm, right=2.5cm]{geometry}
+%\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amsfonts,amssymb,amscd}
+\usepackage{lastpage}
+\usepackage{multicol}
+\usepackage{fancyhdr}
+\usepackage{mathrsfs}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usepackage{dirtytalk}
+\usepackage{gensymb}
+\usepackage{float}
+\usepackage{pgfplots}
+\pgfplotsset{width=10cm,compat=1.9}
+%\usepgfplotslibrary{external}
+%\tikzexternalize
+\usepackage{array}
+\newcolumntype{L}{>{\centering\arraybackslash}m{2.5cm}}
+\usepackage{colortbl}
+\usepackage{siunitx}
+% Booktabs is used for lines in a table
+\usepackage{booktabs}
+\usepackage{bm}
+\usepackage{multicol}
+
+\hypersetup{%
+  colorlinks=true,
+  linkcolor=blue,
+  linkbordercolor={0 0 1}
+}
+
+
+ \usepackage{amsthm}
+
+
+% Theorem-like environments
+\newtheorem*{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem*{lemma}{Lemma}
+\newtheorem*{corollary}{Corollary}
+
+% Definition-like environments
+\theoremstyle{definition}
+\newtheorem*{definition}{Definition}
+\newtheorem*{example}{Example}
+
+% Remark-like environments
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\renewcommand\lstlistingname{Algorithm}
+\renewcommand\lstlistlistingname{Algorithms}
+\def\lstlistingautorefname{Alg.}
+
+\lstdefinestyle{Python}{
+    language        = Python,
+    frame           = lines, 
+    basicstyle      = \footnotesize,
+    keywordstyle    = \color{blue},
+    stringstyle     = \color{green},
+    commentstyle    = \color{red}\ttfamily
+}
+\setlist[itemize]{noitemsep}
+
+\setlength{\parindent}{0.0in}
+\setlength{\parskip}{0.05in}
+
+\makeatletter
+
+\renewcommand*\env@matrix[1][*\c@MaxMatrixCols c]{%
+  \hskip -\arraycolsep
+  \let\@ifnextchar\new@ifnextchar
+  \array{#1}}
+\makeatother
+
+\def\env@matrix{\hskip -\arraycolsep
+  \let\@ifnextchar\new@ifnextchar
+  \array{*\c@MaxMatrixCols c}}
+%% macros for editing and commenting
+\newcommand{\Cx}{\mathbb{C}}
+\newcommand{\remove}[1]{{\color{Gray}\sout{#1}}}
+\newcommand{\revise}[1]{{\color{blue}#1}}
+\newcommand{\comm}[1]{{\color{red}(yx: #1)}}
+%\newcommand{\bm}[1]{\boldsymbol{#1}}
+\newcommand{\prev}{{\mathrm{prev}}} % previous iteration
+\newcolumntype{L}{>{\centering\arraybackslash}m{2.5cm}}
+\newcommand{\qspace}{\par\vspace{2cm}}
+\newcommand{\pspace}{\par\vspace{\baselineskip}}
+
+\DeclareMathOperator{\shrink}{shrink} % shrinkage
+\DeclareMathOperator{\hardthr}{hardthr} % hard thresholding
+\DeclareMathOperator*{\argmin}{arg\,min} % argmin
+\DeclareMathOperator*{\argmax}{arg\,max} % argmax
+\DeclareMathOperator*{\Min}{minimize}
+\DeclareMathOperator*{\Max}{maximize}
+
+%% macros for environments math equations
+\newcommand{\bc}{\begin{center}}
+\newcommand{\ec}{\end{center}}
+\newcommand{\bdm}{\begin{displaymath}}
+\newcommand{\edm}{\end{displaymath}}
+\newcommand{\beq}{\begin{equation}}
+\newcommand{\eeq}{\end{equation}}
+\newcommand{\bfl}{\begin{flushleft}}
+\newcommand{\efl}{\end{flushleft}}
+\newcommand{\bt}{\begin{tabbing}}
+\newcommand{\et}{\end{tabbing}}
+\newcommand{\beqn}{\begin{eqnarray}}
+\newcommand{\eeqn}{\end{eqnarray}}
+\newcommand{\beqs}{\begin{align*}} % no equation numbers
+\newcommand{\eeqs}{\end{align*}}  % no equation numbers
+\newcommand{\hvx}{{\hat{\vx}}}
+\renewcommand{\lim}{\mathrm{lim}}
+\renewcommand{\ln}{\mathrm{ln}}
+
+
+
+%%%%%%%%%%%%%
+% HEADER
+%%%%%%%%%%%%%
+%Change for course and instructor
+\newcommand{\course}{MA371: Linear Algebra} 
+\newcommand{\instructor}{Dr. Dorta}
+\newcommand{\semester}{AY 27-1}
+\newcommand{\cdtname}{Cadet: \underline{\hspace{3.5cm}}}
+
+
+\usepackage{fancyhdr}
+\fancypagestyle{first_page}{%  the preset of fancyhdr 
+    \fancyhf{} % clear all header and footer fields
+    \fancyhead[L]{\includegraphics[width=1.5cm]{figs/Army Math Logo .png}\hspace{.1cm}\lage{\course}\hspace{.1cm} \\
+    \large{\lessonName}}
+    % \fancyhead[C]{\course \hspace{3cm}} % \\ \lessonName}
+
+    \fancyhead[R]{\cdtname}
+    \fancyfoot[L]{\instructor}
+    \fancyfoot[C]{\thepage}
+    \fancyfoot[R]{\semester}
+    \renewcommand{\headrulewidth}{.6pt}
+    \renewcommand{\footrulewidth}{0pt}
+    
+}
+
+% Set default pagestyle
+\pagestyle{fancy}
+\fancyhf{} % clear all header and footer fields
+\renewcommand{\headrulewidth}{0pt} % no header rule for other pages
+\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\baselinestretch}{1.2}
+\fancyfoot[L]{\instructor}
+\fancyfoot[C]{\thepage}
+\fancyfoot[R]{\semester}
+% \renewcommand{\headrulewidth}{.4pt} 
+\newcommand{\bubble}{\(\bigcirc\)}
+\newcommand{\answerline}{\vspace{0.15cm}\hrulefill}
+
+%% Linear Algebra Shortcuts ================%
+\newcommand{\Span}{{\rm Span}}
+%%==========================================%
+
+% Answer-key display controls
+\newif\ifshowanswers
+
+\definecolor{answercolor}{RGB}{105,45,145}
+
+\newcommand{\answer}[1]{%
+  \ifshowanswers
+    \begingroup\color{answercolor}\par\noindent\textbf{Answer: }#1\par\endgroup
+  \fi}
+
+\newcommand{\workspace}[1]{%
+  \ifshowanswers\vspace{0.75em}\else\vspace{#1}\fi}
+
+\newcommand{\workfill}{%
+  \ifshowanswers\vspace{0.75em}\else\vfill\fi}

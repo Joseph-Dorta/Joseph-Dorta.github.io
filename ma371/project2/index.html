@@ -1,34 +1,110 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Project 2 | MA371 Linear Algebra</title>
-  <meta name="description" content="Project 2 materials for MA371 Linear Algebra.">
-  <link rel="stylesheet" href="https://joseph-dorta.github.io/assets/style.css">
-  <link rel="stylesheet" href="https://joseph-dorta.github.io/assets/theme.css">
-  <script src="https://joseph-dorta.github.io/assets/theme.js"></script>
-  <link rel="icon" href="https://joseph-dorta.github.io/assets/favicon.svg" type="image/svg+xml">
-</head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="wrap">
-      <a class="brand" href="../../index.html">Joseph Dorta</a>
-      <nav aria-label="Main">
-        <a href="../index.html">MA371</a>
-        <a href="https://joseph-dorta.github.io/ma371/project1/">Project 1</a>
-        <a href="index.html" aria-current="page">Project 2</a>
-      </nav>
-    </div>
-  </header>
-  <main id="main" class="wrap">
-    <p class="eyebrow">MA371 · Linear Algebra</p>
-    <h1>Project 2</h1>
-    <p class="lead">Project 2 materials are forthcoming.</p>
-    <p>Follow your instructor’s guidance for deadlines and submission instructions.</p>
-    <a href="../index.html">Back to MA371 course projects</a>
-  </main>
-  <footer class="wrap">MA371 · Joseph Dorta</footer>
-</body>
-</html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Route Reconnaissance with PCA | MA371 Project 2</title>
+<meta name="description" content="Explore 180 synthetic road surveys with a guided Python PCA laboratory. Interpret covariance, standardize, read loadings, and recover measurements.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/theme.css"><link rel="stylesheet" href="pca.css">
+<script src="assets/theme.js"></script>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@4.0.0/tex-svg.js"></script>
+<script type="module" src="pca-lab.mjs"></script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap"><a class="brand" href="../../">Joseph Dorta</a><nav aria-label="Main"><a href="../">MA371</a><a href="../project1/">Project 1</a><a href="./" aria-current="page">Project 2</a></nav></div></header>
+<main id="main" class="wrap pca-page">
+<p class="eyebrow">MA371 · Project 2 · Individual problem-solving lab</p>
+<h1>A smaller report.<br>A clearer view of the road.</h1>
+<p class="lead">What do 24 road measurements reveal together? Use principal component analysis to find shared patterns, recover physical measurements, and judge what a compact report preserves.</p>
+<figure class="hero-map"><img src="road-surveys.svg" width="1200" height="380" alt="An artistic planning map highlights a surveyed stretch of road and a record of its measurements."><figcaption>A road survey becomes one observation. The illustration explains the idea; the synthetic dataset contains measurements rather than map coordinates.</figcaption></figure>
+<div class="actions"><a class="button" href="downloads/MA371_Project2_PSL.pdf" download>Download PSL worksheet PDF</a><a class="button secondary" href="#lab">Open PCA laboratory</a><a class="button secondary" href="#dataset">Explore the dataset</a></div>
+<section class="panel" aria-labelledby="start"><h2 id="start">Start here · No coding required</h2>
+<ol><li>Download the worksheet and start with the mission, mean, and covariance questions.</li><li>Use the five calculation stages below in worksheet order. Python runs in your browser; the first calculation loads Python and NumPy over the internet.</li><li>Keep <strong>standardized PCA</strong> for your worksheet run. Use <strong>T033</strong> to follow the worked recovery.</li><li>Before each calculation, predict what it should show. Interpret the units and plots before continuing.</li><li>Compare component counts and save your completed evidence before closing the page.</li></ol>
+<p><strong>Teaching case:</strong> all 180 surveys and the planning requirements are synthetic. The 55-minute PSL is an individual assignment.</p></section>
+<section class="note"><h2>The reporting decision</h2><p>A sustainment unit is assessing road segments for a resupply convoy. For this case, the stated requirements are <strong>usable width ≥ 4.5 m, maximum grade ≤ 12%, and bridge capacity ≥ 40 t</strong>, with all three applying together. Use the original measurements and their PCA recoveries to judge whether a compact report preserves the information needed for these checks.</p><p>Aim to retain <strong>at least 95% of the variance</strong> while recording <strong>at most six scores per road segment</strong>. The mean, scales, and directions are shared model information stored once. A report with three retained components sends three scores for each survey. A complete route assessment also considers how road segments connect and other mission factors.</p></section>
+
+<section id="dataset"><h2>What is one road survey?</h2><p>A <strong>road segment</strong> is one surveyed stretch of road. Its ID, such as T033, labels one survey record. That record contains <strong>one value for each of 24 measurements</strong>, including usable width, maximum grade, bridge capacity, road condition, drainage, and visibility.</p>
+<div class="record-path"><div><strong>One surveyed road stretch</strong><p>A physical portion of the road.</p></div><div><strong>One survey record</strong><p>24 numerical measurements and an ID.</p></div><div><strong>One observation vector</strong><p>\(\vec x_j\in\mathbb R^{24}\), one column of \(X\).</p></div></div>
+<p>The CSV lists surveys in rows. For our course convention, transpose its numerical table: \(X\in\mathbb R^{24\times180}\). The first row of \(X\) contains all 180 widths; the first column contains all 24 measurements of T001. IDs remain labels outside the PCA calculation.</p>
+<label class="select-label" for="record-id">Inspect an original survey <select id="record-id" aria-label="Original survey to inspect"></select></label>
+<div class="table-scroll record-table"><table><caption id="record-caption">Original measurements</caption><thead><tr><th>Coordinate</th><th>Measurement</th><th>Value</th><th>Unit</th></tr></thead><tbody id="record-body"></tbody></table></div>
+<p class="small-text">Each survey has one usable-width measurement. Grade is recorded as a percent: 7.5 means 7.5%.</p>
+<div class="actions"><a href="data/road_surveys.csv" download>Download the 180-survey CSV</a><a href="data/dictionary.csv" download>Download the feature dictionary</a><a href="downloads/MA371_Project2_PSL_Overleaf.zip" download>Download student LaTeX project</a></div>
+</section>
+
+<section id="lab"><h2>PCA laboratory</h2><p>Each calculation uses the saved output from the preceding step. Exact arrays pass between calculations; only displayed decimals are rounded.</p>
+<p id="lab-status" class="lab-status" role="status" aria-live="polite">The dataset is loading. No calculation has run yet.</p>
+<noscript><p>Enable JavaScript for the interactive laboratory. The worksheet PDF and CSV remain available above.</p></noscript>
+
+<section class="lab-step" id="prepare"><p class="eyebrow">PSL 1 · Read and prepare</p><h3>What does the covariance matrix say?</h3>
+<p>The mean vector \(\vec M\) lists the mean of each measurement. Center each survey to form \(B=[\vec x_1-\vec M\ \cdots\ \vec x_{180}-\vec M]\). Then \(S=BB^T/179\).</p>
+<div class="concept-grid"><div><h4>Read a diagonal entry</h4><p>\(S_{ii}\) is the sample variance of measurement \(i\). Its units are squared. For width, \(\sqrt{S_{11}}\) is the standard deviation in meters.</p></div><div><h4>Read an off-diagonal entry</h4><p>Positive covariance describes deviations tending to move together; negative covariance describes opposite directions. Its magnitude depends on both measurement units.</p></div></div>
+<details><summary>Why introduce standardized PCA?</summary><p>Raw measurements mix meters, percentage points, tonnes, and other units. Changing width from meters to centimeters multiplies its numerical variance by 10,000 while describing the same roads. <strong>Standardization</strong> expresses each deviation in its own standard-deviation units, giving each feature unit variance in these reference data.</p>
+<p>\(D_s=\operatorname{diag}(s_1,\ldots,s_{24})\) stores the positive standard deviations. Its inverse divides coordinate \(i\) by \(s_i\):</p><p class="equation">\[\vec z=D_s^{-1}(\vec x-\vec M),\qquad z_i=\frac{x_i-M_i}{s_i}.\]</p>
+<p>For an illustrative width of 4 m with mean 5 m and standard deviation 1 m, \(z=(4-5)/1=-1\): one standard deviation below its mean. Standardization is a choice of equal relative weighting; judge its usefulness for the task.</p></details>
+<div class="controls"><label>Representation <select id="scale-mode"><option value="standardized">Standardized PCA (worksheet)</option><option value="centered">Centered measurements only (optional comparison)</option></select></label><button id="prepare-btn" type="button" class="button" disabled>Calculate means, covariance, and scales</button></div>
+<p class="hint" id="prepare-hint">Start with standardized PCA. Changing this choice clears all dependent calculations.</p>
+<div id="prepare-output" hidden><div class="table-scroll"><table><caption>Reference summaries and diagonal of the scale matrix</caption><thead><tr><th>Feature</th><th>Mean \(M_i\)</th><th>Standard deviation \(s_i\)</th><th>Unit</th></tr></thead><tbody id="summary-body"></tbody></table></div>
+<div class="controls"><label>Matrix to inspect <select id="matrix-kind"><option value="S">Original covariance S</option><option value="R">Covariance of the prepared data</option></select></label><label>Measurement i <select id="matrix-i"></select></label><label>Measurement j <select id="matrix-j"></select></label></div>
+<p class="result-strip" id="covariance-reading"></p><div id="covariance-table" class="table-scroll"></div><p id="scale-check"></p></div>
+<details><summary>Optional Python view: preparation</summary><pre><code>X = observations.T  # 24 features, 180 observations
+mean = X.mean(axis=1)
+B = X - mean[:, None]
+sd = X.std(axis=1, ddof=1)
+S = B @ B.T / 179
+Z = B / sd[:, None]
+R = Z @ Z.T / 179</code></pre></details>
+</section>
+
+<section class="lab-step" id="fit"><p class="eyebrow">PSL 2 · Find principal directions</p><h3>How much variation does each component capture?</h3>
+<p>PCA finds perpendicular directions of greatest variation in the prepared data. If \(Z=U\Sigma V^T\), the columns \(\vec u_i\) of \(U\) give the directions, and \(\lambda_i=\sigma_i^2/179\) gives their score variances.</p>
+<button id="fit-btn" class="button" type="button" disabled>Calculate principal directions and variance</button>
+<div id="fit-output" hidden><div class="plot-grid"><figure><svg id="scree-svg" viewBox="0 0 620 350" role="img" aria-label="Scree plot of component variances"></svg><figcaption><strong>Scree plot:</strong> component number is horizontal; its individual variance is vertical. Look for large contributions followed by small additions.</figcaption></figure><figure><svg id="cumulative-svg" viewBox="0 0 620 350" role="img" aria-label="Cumulative explained variance"></svg><figcaption><strong>Cumulative variance:</strong> the first k variances added together, divided by total variance. This is a different quantity from a single component’s variance.</figcaption></figure></div>
+<div class="controls"><label>Variance target (%) <input id="variance-target" type="number" min="1" max="100" value="95" step="1"></label></div><p id="variance-reading" class="result-strip"></p>
+<div class="table-scroll"><table><caption>Ordered PCA results</caption><thead><tr><th>Component</th><th>Eigenvalue</th><th>Variance fraction</th><th>Cumulative fraction</th></tr></thead><tbody id="variance-body"></tbody></table></div>
+<h4>Read the loadings before naming a component</h4><p>In \(P=[\vec u_1\ \vec u_2\ \cdots]\), \(u_{ji}\) is the loading of measurement j in component i. It is the coefficient in \(y_i=\sum_{j=1}^{24}u_{ji}z_j\). A larger absolute loading gives that standardized measurement more weight. Read several signs together to interpret a pattern.</p>
+<div class="table-scroll"><table><caption>Loadings: a shared set of weights, not measurements of an individual road</caption><thead><tr><th>Measurement</th><th>PC1</th><th>PC2</th><th>PC3</th></tr></thead><tbody id="loading-body"></tbody></table></div>
+<details><summary>Two details that help interpret the output</summary><p>Changing a direction’s sign changes the signs of its scores too; their product in the reconstruction is unchanged. A component describes a combination of measurements, so one individual feature can depart from that combined pattern.</p></details>
+<section class="road-explorer"><h3>Travel along a principal direction</h3><p>Start at the mean road profile and move along one direction. Watch the road features respond to its loadings. This creates <strong>illustrative profiles</strong> from the fitted model; it does not select a surveyed road or a location on a map.</p>
+<div class="controls"><label>Direction <select id="art-component"><option value="0">PC1</option><option value="1">PC2</option><option value="2">PC3</option></select></label><label class="range-label">Position along direction <input id="art-position" type="range" min="-2" max="2" step="0.05" value="0"><output id="art-position-value">0.00 component standard deviations</output></label><button type="button" class="button secondary" id="art-play">Play the direction</button><button type="button" class="button secondary" id="art-reset">Return to mean</button></div>
+<div class="road-grid"><figure><svg id="mean-road" viewBox="0 0 520 330" role="img" aria-label="Illustration of the mean road profile"></svg><figcaption>Mean profile: all standardized deviations are zero.</figcaption></figure><figure><svg id="component-road" viewBox="0 0 520 330" role="img" aria-label="Illustrative profile along a principal direction"></svg><figcaption id="art-caption">Illustrative profile at the mean.</figcaption></figure></div>
+<p id="art-reading" class="result-strip"></p><div class="table-scroll"><table><caption>Physical values and loadings behind the illustration</caption><thead><tr><th>Feature</th><th>Loading</th><th>Mean</th><th>Illustrative value</th><th>Unit</th></tr></thead><tbody id="art-body"></tbody></table></div>
+<p class="small-text">In standardized mode, the illustration uses \(\vec z=t\sqrt{\lambda_i}\vec u_i\) and \(\vec x=\vec M+D_s\vec z\). The drawing is symbolic: width changes the ribbon, grade the slope inset, roughness the surface marks, and water/drainage the puddles and ditch. Capacity is stated as a number rather than inferred from appearance.</p></section>
+</div><details><summary>Optional Python view: PCA</summary><pre><code>U, singular_values, Vt = np.linalg.svd(Z, full_matrices=False)
+eigenvalues = singular_values**2 / 179
+fractions = eigenvalues / eigenvalues.sum()
+cumulative = fractions.cumsum()</code></pre></details>
+</section>
+
+<section class="lab-step" id="recover"><p class="eyebrow">PSL 3 · Forward and backward</p><h3>What does one road survey become?</h3><p>A score is the coordinate of one standardized survey along a direction. With \(P_k=[\vec u_1\cdots\vec u_k]\), calculate \(\vec y=P_k^T\vec z\). To recover measurements, use \(\widetilde{\vec x}=\vec M+D_sP_k\vec y\). The scale matrix restores physical units and the mean restores the original origin.</p>
+<div class="controls"><label>Road survey <select id="survey-id"></select></label><label class="range-label">Components retained <input id="component-count" type="range" min="1" max="24" step="1" value="3"><output id="component-count-value">3 components</output></label></div>
+<div class="controls"><button class="button" id="project-btn" type="button" disabled>Calculate PCA scores</button><button class="button" id="recover-btn" type="button" disabled>Recover physical measurements</button></div><p id="selection-status" class="hint">Prepare the data and find its principal directions first.</p>
+<div id="project-output" hidden><p id="score-reading" class="result-strip"></p><div class="plot-grid"><figure><svg id="score-svg" viewBox="0 0 620 350" role="img" aria-label="PCA scores of original surveys"></svg><figcaption id="score-caption">Coordinates in the retained PCA directions.</figcaption></figure><div class="table-scroll"><table><caption>Selected survey coordinates</caption><thead><tr><th>Component</th><th>Score</th></tr></thead><tbody id="score-body"></tbody></table></div></div></div>
+<div id="recover-output" hidden><div class="controls"><label>Feature for the recovery walkthrough <select id="walk-feature"></select></label></div><div id="walkthrough" class="walkthrough"></div><figure><svg id="profile-svg" viewBox="0 0 1100 370" role="img" aria-label="Original and recovered standardized measurement profile"></svg><figcaption>The profile compares deviations in standard-deviation units so unlike measurements can share a scale. The table below restores their original units.</figcaption></figure><div class="table-scroll"><table><caption>Original and recovered measurements for the selected survey</caption><thead><tr><th>Feature</th><th>Measured</th><th>Recovered</th><th>Absolute error</th><th>Unit</th></tr></thead><tbody id="recovery-body"></tbody></table></div></div>
+<details><summary>Optional Python view: scores and recovery</summary><pre><code>P_k = U[:, :k]
+Y = P_k.T @ Z
+Z_recovered = P_k @ Y
+X_recovered = mean[:, None] + sd[:, None] * Z_recovered
+# One observation's contribution from direction i, in original units:
+contribution_i = score_i * sd * U[:, i]</code></pre></details>
+</section>
+
+<section class="lab-step" id="compare"><p class="eyebrow">PSL 4 · Compare the original data</p><h3>How much does keeping more components improve recovery?</h3><p>Compare reconstructions of the <strong>same original 180 surveys</strong>. Look at the plots, a measured/recovered value, retained variance, and report size. An accurate recovery of one width gives part of the evidence; other features and observations may differ.</p>
+<button type="button" class="button" id="compare-btn" disabled>Compare 2, 3, 6, and 24 components</button>
+<div id="compare-output" hidden><div class="table-scroll"><table><caption>Original-data comparison; width example is T033</caption><thead><tr><th>k</th><th>Variance retained</th><th>Values recorded</th><th>Multiplications</th><th>Recovered width (m)</th><th>Width error (m)</th></tr></thead><tbody id="comparison-body"></tbody></table></div>
+<div class="controls"><label>Reconstruction to view <select id="compare-k"><option>2</option><option selected>3</option><option>6</option><option>24</option></select></label><label>Horizontal measurement <select id="plot-x"></select></label><label>Vertical measurement <select id="plot-y"></select></label></div>
+<figure><svg id="original-svg" viewBox="0 0 1000 470" role="img" aria-label="Original and recovered observations on the same physical axes"></svg><figcaption id="original-caption">Original circles and recovered crosses use the same axes and units.</figcaption></figure>
+<p id="comparison-reading" class="result-strip"></p><p>For 24 features, projection and recovery together use \(48k\) multiplications, excluding mean/scale operations, additions, and overhead. This arithmetic count explains one cost of retaining more components. Actual timings depend on the implementation and device.</p></div>
+</section>
+
+<section class="lab-step" id="save"><p class="eyebrow">PSL 5 · Interpret and save</p><h3>Choose a component count for the purpose of the report</h3><p>Use the worksheet to justify your choice. Connect the covariance and loading patterns, retained variance, recovered physical measurements, and the cost of a larger report. A summary that looks close overall can still lose a detail near a route requirement.</p>
+<label for="own-note">Your own brief observation (optional, included in the evidence export)</label><textarea id="own-note" rows="3" maxlength="1500" placeholder="Record something you observed and the evidence that supports it."></textarea>
+<div class="actions"><button id="export-btn" class="button" type="button" disabled>Export completed evidence</button><button id="export-plot-btn" class="button secondary" type="button" disabled>Download comparison plot</button><a href="pca_model.py" download>Download calculation source</a></div>
+<p class="hint">The JSON records the completed calculations, exact arrays, model ID, and settings. Changing a control without calculating again makes the dependent results incomplete and disables export until they are recalculated.</p>
+</section>
+</section>
+
+<section id="ai" class="note"><h2>AI as a classroom tutor</h2><p>During this PSL, an approved AI tool may explain notation, ask questions about your reasoning, or help you check an interpretation. For example: “Ask me questions that help me interpret these loadings,” or “Explain how the diagonal scale matrix restores units.”</p><p><strong>Complete the individual worksheet in your own words.</strong> Check AI claims against the calculations and original measurements. Document the tool, the assistance received, and how you checked it, following your instructor’s course guidance. Use the synthetic data supplied here.</p></section>
+<section><h2>Keep the learning connected</h2><p>Lessons 31–32 supply orthogonal eigenvectors and directions of greatest quadratic-form value. Lessons 33–34 connect those directions to SVD. Lessons 36–37 give the mean, covariance, scores, explained variance, and reconstruction used throughout this laboratory.</p><p class="small-text">Calculation tools: <a href="https://pyodide.org/en/stable/">Pyodide</a> and NumPy run the Python locally in your browser. Mathematical notation is rendered with <a href="https://www.mathjax.org/">MathJax</a>.</p></section>
+</main><footer class="wrap">MA371 · Joseph Dorta · Project 2 · Synthetic teaching data</footer>
+</body></html>

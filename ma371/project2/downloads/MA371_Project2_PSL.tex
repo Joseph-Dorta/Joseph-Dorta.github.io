@@ -1,7 +1,7 @@
 \documentclass[11pt,letterpaper]{article}
 \newcommand{\lessonName}{\textbf{Project 2: Route Reconnaissance with PCA}}
 \input{admin/preamble}
-\showanswersfalse   % cadet worksheet
+\showanswersfalse   % student worksheet
 \tikzexternaldisable
 \geometry{left=0.8in,right=0.8in,top=0.65in,bottom=0.7in}
 \renewcommand{\baselinestretch}{1.02}
@@ -22,6 +22,23 @@
 {\large Problem-Solving Lab: Performing and Assessing PCA}
 \end{center}
 Cadet: \underline{\hspace{2.5in}}\quad Section: \underline{\hspace{0.7in}}\quad Date: \underline{\hspace{1.0in}}
+
+\medskip
+\noindent
+\fbox{%
+\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+\textbf{AI Use: Level 1 Authorized.}
+You may use AI as a tutor to clarify concepts and notation, ask guiding
+questions, and provide feedback on your reasoning. Complete the worksheet
+individually and write all responses in your own words, supported by your
+own interpretation of the calculations. Check AI-generated claims against
+the provided calculator, original data, and course materials. Document
+any AI assistance in accordance with the DAAW, identifying the tool,
+the assistance received, and how you verified its accuracy. You are
+responsible for the accuracy and explanation of all submitted work.
+\end{minipage}%
+}
+\medskip
 
 \textbf{The mission.} A notional Army sustainment unit receives surveys of road
 segments being considered for a resupply convoy. Each survey contains 24 numerical
@@ -44,7 +61,7 @@ other mission factors.
 
 \textbf{Goals for the smaller report.}
 \begin{itemize}[nosep]
-\item Retain at least \textbf{95\% of the variance in the reference data}
+\item Retain at least \textbf{95\% of the variance in the standardized reference data}
 to summarize broad patterns.
 \item Store at most \textbf{six values for each road segment} in the compact
 report, excluding its ID. Record one PCA score for each component retained:
@@ -73,7 +90,10 @@ interpret the data (9); find principal directions (10); transform and recover (1
 compare reports (11); recommend (7). Work individually and record your own reasoning.
 Python handles the large matrices; the worksheet uses short scalar calculations
 to help explain what those matrices do.
+\newpage
 
+\pageheading{1. Read the data before reducing it \hfill [9 minutes]}
+\textbf{Lessons 36--37: mean and covariance.}
 \begin{enumerate}[label=(\alph*)]
 \item Each observation is a column. State the dimensions of the reference matrix
 $X$ and explain what its second row represents.
@@ -83,10 +103,9 @@ $X$ and explain what its second row represents.
 
 \workfill
 \end{enumerate}
-\newpage
 
-\pageheading{1. Read the data before reducing it \hfill [9 minutes]}
-\textbf{Lessons 36--37: mean and covariance.} For the reference data,
+
+For the reference data,
 \[
 \vec M=\frac1{180}\sum_{j=1}^{180}\vec x_j,\quad
 B=[\,\vec x_1-\vec M\ \cdots\ \vec x_{180}-\vec M\,],\quad
@@ -114,6 +133,8 @@ units of the variance and describe the association indicated by the covariance.
 
 \workspace{0.45in}
 \end{enumerate}
+\newpage
+\pageheading{Standardizing the Data}
 
 \textbf{Why standardize?} Capacity's variance has a larger numerical value than
 width's, but the units differ. Recording the same widths in centimeters would
@@ -214,33 +235,37 @@ $k$ meeting 95\%, and what does the plot show about the next directions?
 the columns of $U$ are these directions and $\lambda_i=\sigma_i^2/179$.
 \newpage
 
-\pageheading{3. Interpret a component, then transform backward \hfill [12 minutes]}
-Representative PC1 loadings are
-\begin{center}\begin{tabular}{lrlr}\toprule
-Width&$-0.213$&Maximum grade&$+0.213$\\
-Bridge capacity&$-0.212$&Surface roughness&$+0.201$\\
-Visibility distance&$-0.211$&Blind-curve density&$+0.213$\\\bottomrule
+\pageheading{3. Interpret components and recover data \hfill [12 minutes]}
+Selected loadings from the fitted model are
+\begin{center}\begin{tabular}{lrr}\toprule
+Standardized measurement&PC1&PC2\\\midrule
+Usable width&$-0.213$&$+0.187$\\
+Maximum grade&$+0.213$&$-0.185$\\
+Bridge capacity&$-0.212$&$+0.191$\\
+Surface roughness&$+0.201$&$+0.124$\\
+Standing-water depth&$+0.189$&$+0.287$\\
+Drainage quality (higher is better)&$-0.189$&$-0.284$\\\bottomrule
 \end{tabular}\end{center}
-\textbf{How to read the loading table.}
-Each number is the coefficient of a standardized measurement in PC1:
+\textbf{Read the loadings and scores.}
+The loading $u_{ji}$ weights standardized measurement $j$ in component $i$:
+$y_i=\sum_{j=1}^{24}u_{ji}z_j$.
+Larger absolute loadings give a measurement more weight.
+A positive score places a survey along the positive direction's combined
+pattern; a negative score places it along the opposite direction.
+An individual measurement may depart from the combined pattern.
+For T033, the first three scores are
 \[
-y_1=-0.213z_{\text{width}}
-    +0.213z_{\text{grade}}
-    -0.212z_{\text{capacity}}+\cdots.
+\vec y=(-11.384780,0.809117,1.612257)^T.
 \]
-A larger absolute coefficient gives that variable a stronger weight.
-The signs describe the pattern along the positive PC1 direction:
-width and bridge capacity decrease while maximum grade increases.
-Use several loadings together to interpret the component.
-For an individual road segment, each variable contributes its loading
-times its standardized value to the PC1 score.
 \begin{enumerate}[label=(\alph*)]
-\item Describe the pattern associated with a positive PC1 score, using at least
-two loadings. Suggest a short descriptive name for what this component might represent (e.g., narrow winding roads, steep broad roads, rough straight roads).
+\item For a \textbf{technical analyst}, use four sentences to describe PC1
+and PC2, supporting each pattern with at least two loadings, and interpret
+the signs of T033's first two scores.
 
-\workspace{0.35in}
+\workfill
 \end{enumerate}
 
+\ifshowanswers\else\newpage\fi
 \textbf{Forward PCA:} for $P_k=[\,\vec u_1\ \cdots\ \vec u_k\,]$,
 \[
 \vec x\ \xrightarrow{\text{subtract }\vec M}\ \vec x-\vec M
@@ -261,18 +286,13 @@ component's contribution to the reconstructed measurement vector.
 \runstep{3. Select road segment T033 and compute its scores and reconstruction using the first three principal components, $k=3$.
 Compare the original measured versus the recovered features and the contribution of each component.
 Then repeat with all 24 directions to check recovery.}
-For road segment T033, the software gives
+For width (measurement 1), the first coordinates of the three directions are
 \[
-\vec y=(-11.384780,0.809117,1.612257)^T,\qquad
 (u_{11},u_{12},u_{13})=(-0.212517,0.186913,0.060988).
 \]
-Width is the first variable in each observation. The numbers
-$u_{11}$, $u_{12}$, and $u_{13}$ are the first coordinates of 
-$\vec u_1$, $\vec u_2$, and $\vec u_3$, respectively.
-They describe width's contribution to each principal component.
-We use them with the three scores to reconstruct one approximate
-width for this road segment.
-Its measured width is $6.915319$ m. Use the actual width mean and scale from page 3.
+Use these loadings and T033's scores above to recover its one width.
+Its measured width is $6.915319$ m; use the actual width mean and standard
+deviation from Section 2.
 \begin{enumerate}[label=(\alph*),start=2]
 \item Recover the standardized width using the loadings and scores, then its
 width in meters. Does the recovered width meet the same route requirement as
@@ -320,13 +340,14 @@ multiplications and recovery another $24k$. Doubling $k$ doubles this part
 of the work; actual runtime also depends on software and hardware.
 
 \begin{enumerate}[label=(\alph*)]
-\item Calculate T033's width errors. Describe what you observe when $k$ grows.
-Compare the benefit of using six components with the extra report size and work.
+\item Calculate T033's width errors. For practice, suppose its width must
+be recovered within \textbf{0.04 m} of the measured value. Which choices
+meet this accuracy limit, retain at least 95\% of standardized variance,
+and record at most six scores? Explain the extra benefit and cost of six.
 
 \workspace{0.65in}
-\item Inspect the overlaid plot. Which smaller representation looks reasonably
-close to the original data and meets the 95\% goal? Why does recovering one width
-accurately give only part of the evidence?
+\item Inspect the overlaid plot. What does it add to the T033 width check,
+and what remains uncertain about other measurements or road segments?
 
 \workfill
 \end{enumerate}
@@ -341,9 +362,10 @@ segment in a compact summary report.
 the variance retained, and one original/recovered comparison plot. Record the
 width calculation that supports your interpretation.}
 \begin{enumerate}[label=(\alph*)]
-\item Write a three-to-five sentence recommendation. State $k$, the retained
-variance, the report-size reduction, and one observation about recovery quality.
-Explain the tradeoff that supports your choice.
+\item Write three-to-five sentences for a \textbf{sustainment officer with
+no PCA training}. Recommend $k$, support it with retained variance and a
+physical-unit error, and explain the report-size tradeoff in plain language.
+Keep the recovery arithmetic in Section 3.
 
 \workspace{1.2in}
 \item Name one measurement you would compare more carefully before using this

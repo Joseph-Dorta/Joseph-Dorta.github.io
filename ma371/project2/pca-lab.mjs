@@ -1,3 +1,4 @@
+import {renderLoadingScenes} from './road-loading-visuals.mjs';
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
 const state = {data:null,prepared:null,fit:null,project:null,recover:null,compare:null,busy:false};
@@ -84,6 +85,8 @@ function art(){if(!state.fit)return;const p=state.prepared,f=state.fit,i=+$('art
   text('art-caption',`Illustrative profile along PC${i+1}. The score along this direction is ${num(a,3)}; all other scores are zero.`);
   text('art-reading',p.mode==='standardized'?`PC${i+1} uses its loadings to move the 24 standardized measurements together. Its score here is t × √λ = ${num(t,2)} × ${num(Math.sqrt(f.eigenvalues[i]),3)} = ${num(a,3)}. Physical changes also depend on each feature’s standard deviation.`:'Centered-only comparison: this movement is in the original centered coordinates; the scale factor for recovery is 1. Physical units still differ between features.');
   rows('art-body',[0,1,2,6,12,17,18].map(j=>[state.data.features[j].label,num(f.U[j][i],4),num(p.mean[j]),num(x[j]),state.data.features[j].unit]));
+  const gain=+$('visual-gain').value;text('visual-gain-value',`${num(gain,1)}× drawing emphasis`);
+  renderLoadingScenes({features:state.data.features,mean:p.mean,sd:p.sd,values:x,loadings:f.U.map(r=>r[i]),component:i,t,gain,mode:p.mode});
 }
 function stopArt(){if(animation!==null)cancelAnimationFrame(animation);animation=null;text('art-play','Play the direction');}
 function playArt(){if(animation!==null){stopArt();return;}if(matchMedia('(prefers-reduced-motion: reduce)').matches){text('art-caption','Reduced-motion preference is active. Use the position slider to explore a still profile.');return;}const start=performance.now();let last=0;text('art-play','Pause the direction');const tick=now=>{if(document.hidden){stopArt();return;}if(now-last>80){$('art-position').value=(2*Math.sin((now-start)/2500)).toFixed(2);art();last=now;}animation=requestAnimationFrame(tick);};animation=requestAnimationFrame(tick);}
@@ -104,8 +107,11 @@ function recovered(r){show('recover-output');walkthrough();rows('recovery-body',
   // Standard deviation units allow all physical measurements to share this plot.
   const p=state.prepared,orig=r.selected_original.map((v,j)=>(v-p.mean[j])/p.sd[j]),rec=r.selected_reconstructed.map((v,j)=>(v-p.mean[j])/p.sd[j]);const f=frame('profile-svg',`${r.id}: original and recovered measurement profile`,'Measurement number (see table order)','Deviation / standard deviation',[1,24],bounds([...orig,...rec]));line(f,orig.map((v,j)=>[j+1,v]),'#8e65bc',3);line(f,rec.map((v,j)=>[j+1,v]),'#d17b2b',2);add(f.svg,'text',{x:78,y:65,fill:'#8e65bc'},'Original');add(f.svg,'text',{x:178,y:65,fill:'#d17b2b'},`Recovered, k=${r.k}`);text('selection-status','Recovery is ready. Compare component counts next.');
 }
-function compared(c){show('compare-output');rows('comparison-body',c.cases.map(r=>[r.k,pct(r.variance),r.values,r.multiplies,num(r.width_T033,5),num(r.width_error_T033,5)]));comparison();}
+function practiceCheck(c){return {accuracy:c.width_error_T033<=.04+1e-12,variance:c.variance>=.95-1e-12,size:c.values<=6};}
+function practiceSummary(c){if(state.prepared.mode!=='standardized')return 'Use standardized PCA for the PSL check';const tests=practiceCheck(c),failed=[];if(!tests.accuracy)failed.push('width error');if(!tests.variance)failed.push('95% variance');if(!tests.size)failed.push('six-score limit');return failed.length?`Fails: ${failed.join(', ')}`:'Meets all three';}
+function compared(c){show('compare-output');rows('comparison-body',c.cases.map(r=>[r.k,pct(r.variance),r.values,r.multiplies,num(r.width_T033,5),num(r.width_error_T033,5),practiceSummary(r)]));comparison();}
 function comparison(){if(!state.compare)return;const c=state.compare.cases.find(x=>x.k===+$('compare-k').value),a=+$('plot-x').value,b=+$('plot-y').value,features=state.data.features,xs=state.data.rows.map(r=>r[a]),ys=state.data.rows.map(r=>r[b]),rx=c.reconstructed[a],ry=c.reconstructed[b],j=selection().index;
+  text('practice-reading',state.prepared.mode==='standardized'?`T033 practice check with k=${c.k}: width error ${num(c.width_error_T033,5)} m against 0.04 m; standardized variance ${pct(c.variance)} against 95%; ${c.values} scores against a maximum of six. ${practiceSummary(c)}. This check concerns the one width specified in the PSL.`:'The PSL practice requirements use standardized PCA. Select standardized PCA and repeat the calculation stages to apply the check.');
   const f=frame('original-svg',`Original surveys and ${c.k}-component recovery`,`${features[a].label} (${features[a].unit})`,`${features[b].label} (${features[b].unit})`,bounds([...xs,...rx]),bounds([...ys,...ry]));
   xs.forEach((x,i)=>{const circle=add(f.svg,'circle',{cx:f.xp(x),cy:f.yp(ys[i]),r:i===j?6:3.1,fill:'#8e65bc',opacity:.65});circle.append(el('title',{},`${state.data.ids[i]} measured: ${num(x)}, ${num(ys[i])}`));const px=f.xp(rx[i]),py=f.yp(ry[i]);const cross=add(f.svg,'path',{d:`M${px-3} ${py-3}l6 6m0 -6l-6 6`,stroke:'#d17b2b','stroke-width':1.8,fill:'none'});cross.append(el('title',{},`${state.data.ids[i]} recovered: ${num(rx[i])}, ${num(ry[i])}`));});
   add(f.svg,'line',{x1:f.xp(xs[j]),y1:f.yp(ys[j]),x2:f.xp(rx[j]),y2:f.yp(ry[j]),stroke:'currentColor','stroke-width':2});add(f.svg,'text',{x:80,y:66,fill:'#8e65bc'},'● Original');add(f.svg,'text',{x:204,y:66,fill:'#d17b2b'},'× Recovered');
@@ -124,6 +130,8 @@ for(const id of ['matrix-kind','matrix-i','matrix-j'])$(id).onchange=covariance;
 $('variance-target').oninput=variance;
 $('record-id').onchange=record;
 for(const id of ['art-component','art-position'])$(id).oninput=()=>{stopArt();art();};
+$('visual-gain').oninput=()=>{stopArt();art();};
+document.querySelectorAll('[data-art-preset]').forEach(button=>{button.onclick=()=>{stopArt();const [component,position]=button.dataset.artPreset.split(',');$('art-component').value=component;$('art-position').value=position;art();};});
 $('art-play').onclick=playArt;$('art-reset').onclick=()=>{stopArt();$('art-position').value=0;art();};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopArt();});
 $('walk-feature').onchange=walkthrough;

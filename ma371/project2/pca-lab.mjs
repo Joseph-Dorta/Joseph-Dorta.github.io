@@ -1,4 +1,5 @@
 import {renderLoadingScenes} from './road-loading-visuals.mjs';
+import {numericScale,indexScale,percentScale} from './plot-scales.mjs';
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
 const state = {data:null,prepared:null,fit:null,project:null,recover:null,compare:null,busy:false};
@@ -48,21 +49,24 @@ function prepared(p){show('prepare-output');rows('summary-body',state.data.featu
 }
 function el(tag,attrs={},content){const e=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(content!==undefined)e.textContent=content;return e;}
 function add(svg,tag,attrs,content){const e=el(tag,attrs,content);if(tag==='text'&&attrs.fill)e.style.fill=attrs.fill;svg.append(e);return e;}
-function frame(id,title,xlabel,ylabel,xb,yb){
-  const svg=$(id);svg.replaceChildren();const W=Math.max(280,svg.clientWidth||620),H=W<440?365:(id==='original-svg'?470:370),L=70,T=46,R=22,B=64;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  const xp=v=>L+(v-xb[0])/(xb[1]-xb[0])*(W-L-R),yp=v=>H-B-(v-yb[0])/(yb[1]-yb[0])*(H-T-B);
+function frame(id,title,xlabel,ylabel,xb,yb,options={}){
+  const svg=$(id);svg.replaceChildren();const W=Math.max(280,svg.clientWidth||620),H=options.oneDimensional?240:(W<440?365:(id==='original-svg'?470:370)),L=76,T=46,R=22,B=64;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const x=options.xKind==='index'?indexScale(xb,W-L-R):numericScale(xb,W<440?3:5),y=options.yKind==='percent'?percentScale():numericScale(yb,4);
+  svg.dataset.xAxisKind=x.kind;svg.dataset.yAxisKind=options.oneDimensional?'hidden':y.kind;
+  const xp=v=>L+(v-x.domain[0])/(x.domain[1]-x.domain[0])*(W-L-R),yp=v=>H-B-(v-y.domain[0])/(y.domain[1]-y.domain[0])*(H-T-B),axisY=options.oneDimensional?yp(0):H-B;
   add(svg,'title',{},title);if(W>=500)add(svg,'text',{x:L,y:24,'font-weight':'bold'},title);
-  for(let n=0;n<=4;n++){let xv=xb[0]+n*(xb[1]-xb[0])/4,yv=yb[0]+n*(yb[1]-yb[0])/4;add(svg,'line',{x1:L,y1:yp(yv),x2:W-R,y2:yp(yv),stroke:'currentColor',opacity:'.13'});add(svg,'text',{x:L-10,y:yp(yv)+4,'text-anchor':'end'},num(yv,Math.abs(yv)<10?2:0));add(svg,'text',{x:xp(xv),y:H-B+22,'text-anchor':'middle'},num(xv,Math.abs(xv)<10?1:0));}
-  add(svg,'path',{d:`M${L} ${T}V${H-B}H${W-R}`,fill:'none',stroke:'currentColor'});const xl=add(svg,'text',{x:(L+W-R)/2,y:H-15,'text-anchor':'middle'},xlabel);if(xlabel.length*7>W-75){xl.setAttribute('textLength',W-75);xl.setAttribute('lengthAdjust','spacingAndGlyphs');}const yl=add(svg,'text',{transform:`translate(18 ${(T+H-B)/2}) rotate(-90)`,'text-anchor':'middle'},ylabel);if(ylabel.length*7>H-120){yl.setAttribute('textLength',H-120);yl.setAttribute('lengthAdjust','spacingAndGlyphs');}
+  if(!options.oneDimensional)for(const v of y.ticks){add(svg,'line',{x1:L,y1:yp(v),x2:W-R,y2:yp(v),stroke:'currentColor',opacity:'.13'});add(svg,'text',{x:L-10,y:yp(v)+4,'text-anchor':'end',class:'axis-tick-y','data-value':v},y.format(v));}
+  for(const v of x.ticks){add(svg,'line',{x1:xp(v),y1:axisY,x2:xp(v),y2:axisY+5,stroke:'currentColor'});add(svg,'text',{x:xp(v),y:axisY+22,'text-anchor':'middle',class:'axis-tick-x','data-value':v},x.format(v));}
+  add(svg,'path',{d:options.oneDimensional?`M${L} ${axisY}H${W-R}`:`M${L} ${T}V${H-B}H${W-R}`,fill:'none',stroke:'currentColor'});const xl=add(svg,'text',{x:(L+W-R)/2,y:options.oneDimensional?axisY+52:H-15,'text-anchor':'middle'},xlabel);if(xlabel.length*7>W-75){xl.setAttribute('textLength',W-75);xl.setAttribute('lengthAdjust','spacingAndGlyphs');}if(!options.oneDimensional){const yl=add(svg,'text',{transform:`translate(18 ${(T+H-B)/2}) rotate(-90)`,'text-anchor':'middle'},ylabel);if(ylabel.length*7>H-120){yl.setAttribute('textLength',H-120);yl.setAttribute('lengthAdjust','spacingAndGlyphs');}}
   return {svg,xp,yp,L,T,R,B,W,H};
 }
 function bounds(values){let lo=Math.min(...values),hi=Math.max(...values),pad=(hi-lo)*.08||1;return [lo-pad,hi+pad];}
 function line(f,points,color,width=2){add(f.svg,'polyline',{points:points.map(([x,y])=>`${f.xp(x)},${f.yp(y)}`).join(' '),fill:'none',stroke:color,'stroke-width':width});}
 function variance(){if(!state.fit)return;let target=Math.min(100,Math.max(1,+$('variance-target').value||95))/100;let k=state.fit.cumulative.findIndex(v=>v+1e-12>=target)+1;if(!k)k=24;text('variance-reading',`The first ${k} components meet a ${pct(target)} variance target. They retain ${pct(state.fit.cumulative[k-1])}. Now compare report size and recovered measurements.`);}
 function fitted(f){show('fit-output');rows('variance-body',f.eigenvalues.map((v,i)=>[`PC${i+1}`,num(v,5),pct(f.fractions[i]),pct(f.cumulative[i])]));rows('loading-body',state.data.features.map((v,j)=>[v.label,...f.U[j].slice(0,3).map(x=>num(x,4))]));
-  const scree=frame('scree-svg','Individual component variances','Component number','Variance',[1,24],[0,f.eigenvalues[0]*1.1]);line(scree,f.eigenvalues.map((v,i)=>[i+1,v]),'#218c99');
+  const scree=frame('scree-svg','Individual component variances','Component number','Variance',[1,24],[0,f.eigenvalues[0]*1.06],{xKind:'index'});line(scree,f.eigenvalues.map((v,i)=>[i+1,v]),'#218c99');
   f.eigenvalues.forEach((v,i)=>add(scree.svg,'circle',{cx:scree.xp(i+1),cy:scree.yp(v),r:3,fill:'#218c99'}));
-  const cum=frame('cumulative-svg','Variance retained by first k components','Components retained, k','Percent of total variance',[1,24],[0,105]);line(cum,f.cumulative.map((v,i)=>[i+1,v*100]),'#ae852d');
+  const cum=frame('cumulative-svg','Variance retained by first k components','Components retained, k','Total variance retained',[1,24],[0,100],{xKind:'index',yKind:'percent'});line(cum,f.cumulative.map((v,i)=>[i+1,Math.min(100,v*100)]),'#ae852d');
   add(cum.svg,'line',{x1:cum.xp(1),y1:cum.yp(95),x2:cum.xp(24),y2:cum.yp(95),stroke:'#ae852d','stroke-dasharray':'5 4'});add(cum.svg,'text',{x:cum.xp(16),y:cum.yp(95)-8},'95% reference');
   variance();art();text('selection-status','Select a survey and k, then calculate its scores.');
 }
@@ -91,7 +95,7 @@ function art(){if(!state.fit)return;const p=state.prepared,f=state.fit,i=+$('art
 function stopArt(){if(animation!==null)cancelAnimationFrame(animation);animation=null;text('art-play','Play the direction');}
 function playArt(){if(animation!==null){stopArt();return;}if(matchMedia('(prefers-reduced-motion: reduce)').matches){text('art-caption','Reduced-motion preference is active. Use the position slider to explore a still profile.');return;}const start=performance.now();let last=0;text('art-play','Pause the direction');const tick=now=>{if(document.hidden){stopArt();return;}if(now-last>80){$('art-position').value=(2*Math.sin((now-start)/2500)).toFixed(2);art();last=now;}animation=requestAnimationFrame(tick);};animation=requestAnimationFrame(tick);}
 function projected(p){show('project-output');text('score-reading',`${p.id} is represented by ${p.k} scores. These are its coordinates along the retained directions.`);rows('score-body',p.selected_scores.map((v,i)=>[`PC${i+1}`,num(v,5)]));
-  const xs=p.scores[0],ys=p.k>1?p.scores[1]:xs.map(()=>0),f=frame('score-svg','Each point is one original survey','PC1 score',p.k>1?'PC2 score':'Second coordinate unused',bounds(xs),bounds(ys));
+  const xs=p.scores[0],ys=p.k>1?p.scores[1]:xs.map(()=>0),f=frame('score-svg','Each point is one original survey','PC1 score',p.k>1?'PC2 score':'',bounds(xs),p.k>1?bounds(ys):[-1,1],{oneDimensional:p.k===1});
   xs.forEach((v,j)=>{const c=add(f.svg,'circle',{cx:f.xp(v),cy:f.yp(ys[j]),r:j===p.index?6:3,fill:j===p.index?'#db8939':'#218c99',opacity:j===p.index?1:.6});c.append(el('title',{},`${state.data.ids[j]}: ${num(v)}, ${num(ys[j])}`));});
   text('score-caption',p.k>1?`First two PCA coordinates of all 180 surveys. The larger orange point is ${p.id}; ${p.k} scores are retained.`:'Only PC1 is retained. Points are shown on a horizontal score axis.');text('selection-status','Scores are ready. Recover physical measurements next.');
 }
@@ -105,17 +109,18 @@ function walkthrough(){if(!state.recover)return;const r=state.recover,p=state.pr
 }
 function recovered(r){show('recover-output');walkthrough();rows('recovery-body',state.data.features.map((f,j)=>[f.label,num(r.selected_original[j],4),num(r.selected_reconstructed[j],4),num(r.absolute_errors[j],4),f.unit]));
   // Standard deviation units allow all physical measurements to share this plot.
-  const p=state.prepared,orig=r.selected_original.map((v,j)=>(v-p.mean[j])/p.sd[j]),rec=r.selected_reconstructed.map((v,j)=>(v-p.mean[j])/p.sd[j]);const f=frame('profile-svg',`${r.id}: original and recovered measurement profile`,'Measurement number (see table order)','Deviation / standard deviation',[1,24],bounds([...orig,...rec]));line(f,orig.map((v,j)=>[j+1,v]),'#8e65bc',3);line(f,rec.map((v,j)=>[j+1,v]),'#d17b2b',2);add(f.svg,'text',{x:78,y:65,fill:'#8e65bc'},'Original');add(f.svg,'text',{x:178,y:65,fill:'#d17b2b'},`Recovered, k=${r.k}`);text('selection-status','Recovery is ready. Compare component counts next.');
+  const p=state.prepared,orig=r.selected_original.map((v,j)=>(v-p.mean[j])/p.sd[j]),rec=r.selected_reconstructed.map((v,j)=>(v-p.mean[j])/p.sd[j]);const f=frame('profile-svg',`${r.id}: original and recovered measurement profile`,'Measurement number','Standardized deviation',[1,24],bounds([...orig,...rec]),{xKind:'index'});line(f,orig.map((v,j)=>[j+1,v]),'#8e65bc',3);line(f,rec.map((v,j)=>[j+1,v]),'#d17b2b',2);orig.forEach((v,j)=>add(f.svg,'circle',{cx:f.xp(j+1),cy:f.yp(v),r:3,fill:'#8e65bc'}));rec.forEach((v,j)=>add(f.svg,'rect',{x:f.xp(j+1)-2.5,y:f.yp(v)-2.5,width:5,height:5,fill:'#d17b2b'}));add(f.svg,'text',{x:78,y:65,fill:'#8e65bc'},'Original');add(f.svg,'text',{x:178,y:65,fill:'#d17b2b'},`Recovered, k=${r.k}`);text('selection-status','Recovery is ready. Compare component counts next.');
 }
 function practiceCheck(c){return {accuracy:c.width_error_T033<=.04+1e-12,variance:c.variance>=.95-1e-12,size:c.values<=6};}
 function practiceSummary(c){if(state.prepared.mode!=='standardized')return 'Use standardized PCA for the PSL check';const tests=practiceCheck(c),failed=[];if(!tests.accuracy)failed.push('width error');if(!tests.variance)failed.push('95% variance');if(!tests.size)failed.push('six-score limit');return failed.length?`Fails: ${failed.join(', ')}`:'Meets all three';}
 function compared(c){show('compare-output');rows('comparison-body',c.cases.map(r=>[r.k,pct(r.variance),r.values,r.multiplies,num(r.width_T033,5),num(r.width_error_T033,5),practiceSummary(r)]));comparison();}
 function comparison(){if(!state.compare)return;const c=state.compare.cases.find(x=>x.k===+$('compare-k').value),a=+$('plot-x').value,b=+$('plot-y').value,features=state.data.features,xs=state.data.rows.map(r=>r[a]),ys=state.data.rows.map(r=>r[b]),rx=c.reconstructed[a],ry=c.reconstructed[b],j=selection().index;
   text('practice-reading',state.prepared.mode==='standardized'?`T033 practice check with k=${c.k}: width error ${num(c.width_error_T033,5)} m against 0.04 m; standardized variance ${pct(c.variance)} against 95%; ${c.values} scores against a maximum of six. ${practiceSummary(c)}. This check concerns the one width specified in the PSL.`:'The PSL practice requirements use standardized PCA. Select standardized PCA and repeat the calculation stages to apply the check.');
-  const f=frame('original-svg',`Original surveys and ${c.k}-component recovery`,`${features[a].label} (${features[a].unit})`,`${features[b].label} (${features[b].unit})`,bounds([...xs,...rx]),bounds([...ys,...ry]));
+  const allX=[...xs,...state.compare.cases.flatMap(caseData=>caseData.reconstructed[a])],allY=[...ys,...state.compare.cases.flatMap(caseData=>caseData.reconstructed[b])];
+  const f=frame('original-svg',`Original surveys and ${c.k}-component recovery`,`${features[a].label} (${features[a].unit})`,`${features[b].label} (${features[b].unit})`,bounds(allX),bounds(allY));
   xs.forEach((x,i)=>{const circle=add(f.svg,'circle',{cx:f.xp(x),cy:f.yp(ys[i]),r:i===j?6:3.1,fill:'#8e65bc',opacity:.65});circle.append(el('title',{},`${state.data.ids[i]} measured: ${num(x)}, ${num(ys[i])}`));const px=f.xp(rx[i]),py=f.yp(ry[i]);const cross=add(f.svg,'path',{d:`M${px-3} ${py-3}l6 6m0 -6l-6 6`,stroke:'#d17b2b','stroke-width':1.8,fill:'none'});cross.append(el('title',{},`${state.data.ids[i]} recovered: ${num(rx[i])}, ${num(ry[i])}`));});
   add(f.svg,'line',{x1:f.xp(xs[j]),y1:f.yp(ys[j]),x2:f.xp(rx[j]),y2:f.yp(ry[j]),stroke:'currentColor','stroke-width':2});add(f.svg,'text',{x:80,y:66,fill:'#8e65bc'},'● Original');add(f.svg,'text',{x:204,y:66,fill:'#d17b2b'},'× Recovered');
-  text('original-caption',`All 180 original surveys and their reconstructions share these axes. The connecting line highlights ${state.data.ids[j]}. With k=24, the marks coincide to numerical precision.`);
+  text('original-caption',`All 180 original surveys and their reconstructions share these axes. Axis limits stay fixed when switching component counts for this measurement pair. The connecting line highlights ${state.data.ids[j]}. With k=24, the marks coincide to numerical precision.`);
   text('comparison-reading',`${c.k} components retain ${pct(c.variance)} of ${state.prepared.mode==='standardized'?'standardized':'centered-data'} variance. For ${state.data.ids[j]}, ${features[a].label.toLowerCase()} is ${num(xs[j],4)} measured and ${num(rx[j],4)} recovered ${features[a].unit}; ${features[b].label.toLowerCase()} is ${num(ys[j],4)} measured and ${num(ry[j],4)} recovered ${features[b].unit}.`);
 }
 function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}

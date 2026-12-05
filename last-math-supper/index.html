@@ -1,1 +1,31 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>The Last (Math) Supper</title><link rel="stylesheet" href="styles.css?v=artwork1"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="app.js?v=artwork1"></script></head><body><header><small>D/MATH SOCIAL COMMITTEE · MMXXVI</small><h1>The Last (Math) Supper</h1><p>❦ A Progressive Christmas Dinner ❦</p><small>5 December 2026 · West Point</small></header><main><p id="status" role="status"></p><form id="join"><h2>Welcome to the feast</h2><label>Invitation code<input id="code" type="password" required autocomplete="off"></label><button>Enter the supper</button></form><section id="event" hidden><nav><button data-view="home">Home</button><button data-view="sweater">Sweaters</button><button data-view="dessert">Desserts</button><button data-view="enter">Enter</button><button data-view="rank">Rankings</button></nav><section id="content"></section></section></main><dialog id="lightbox"><button id="close">Close ×</button><img alt="Enlarged competition entry"></dialog><footer>Let the best sweater and sweetest dessert prevail.</footer></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>The Last (Math) Supper</title><link rel="stylesheet" href="styles.css?v=artwork1"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="app.js?v=artwork1"></script><style>
+#tv-invite{padding:14px;border:3px double var(--gold,#e2c17e);border-radius:10px;background:#19382c;color:#f8ecd1;text-align:center;align-self:start}
+#tv-invite h2{margin:0 0 8px;font-size:1.45rem}#tv-invite p{margin:8px 0;font-size:1rem}
+#tv-invite canvas{display:block;margin:10px auto;width:100%;max-width:320px;height:auto;aspect-ratio:1;image-rendering:pixelated;background:white;border-radius:2px}
+#event.with-tv-qr{display:grid;grid-template-columns:minmax(0,1fr) minmax(215px,285px);gap:18px;align-items:start}
+#event.with-tv-qr nav{grid-column:1/-1}
+#event.with-tv-qr #content{grid-column:1;min-width:0}#event.with-tv-qr #tv-invite{grid-column:2;grid-row:2}
+body:has(#event.with-tv-qr) main{max-width:1550px}
+@media(max-width:900px){#event.with-tv-qr{display:flex;flex-direction:column;align-items:stretch;gap:8px}#event.with-tv-qr #tv-invite{order:0;width:100%;max-width:330px;align-self:center}#event.with-tv-qr nav{order:-1}#event.with-tv-qr #content{order:1}}
+</style></head><body><header><small>D/MATH SOCIAL COMMITTEE · MMXXVI</small><h1>The Last (Math) Supper</h1><p>❦ A Progressive Christmas Dinner ❦</p><small>5 December 2026 · West Point</small></header><main><p id="status" role="status"></p><form id="join"><h2>Welcome to the feast</h2><label>Invitation code<input id="code" type="password" required autocomplete="off"></label><button>Enter the supper</button></form><section id="event" hidden><nav><button data-view="home">Home</button><button data-view="sweater">Sweaters</button><button data-view="dessert">Desserts</button><button data-view="enter">Enter</button><button data-view="rank">Rankings</button></nav><section id="content"></section><aside id="tv-invite" hidden aria-label="Guest invitation QR"><h2>Join the competition</h2><p>Scan with your phone camera</p><canvas role="img" aria-label="QR code to join The Last (Math) Supper"></canvas><p>Upload a photo · Cast your vote</p><small>No app or account needed</small></aside></section></main><dialog id="lightbox"><button id="close">Close ×</button><img alt="Enlarged competition entry"></dialog><footer>Let the best sweater and sweetest dessert prevail.</footer><script>
+(function(){
+  // The invitation QR is provided by the host in the URL fragment, never in the repository.
+  const key='supper_tv_qr_v1';
+  let raw=new URLSearchParams(location.hash.slice(1)).get('qr');
+  try {if(raw)sessionStorage.setItem(key,raw);else raw=sessionStorage.getItem(key);}catch(_){}
+  if(!raw)return;
+  const match=/^(\d{2})\.([A-Za-z0-9_-]+)$/.exec(raw);
+  if(!match)return;
+  const n=Number(match[1]);if(n<21||n>177||(n-21)%4)return;
+  let data;
+  try{let s=match[2].replace(/-/g,'+').replace(/_/g,'/');data=atob(s+'='.repeat((4-s.length%4)%4));}catch(_){return;}
+  if(data.length!==Math.ceil(n*n/8))return;
+  const panel=document.getElementById('tv-invite'),event=document.getElementById('event'),content=document.getElementById('content');
+  const canvas=panel.querySelector('canvas'),scale=8,quiet=4;
+  canvas.width=canvas.height=(n+2*quiet)*scale;
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#000';
+  for(let i=0;i<n*n;i++){if((data.charCodeAt(i>>3)>>(7-(i&7)))&1)ctx.fillRect((i%n+quiet)*scale,(Math.floor(i/n)+quiet)*scale,scale,scale);}
+  function sync(){const show=Boolean(content.querySelector('.tv'));panel.hidden=!show;event.classList.toggle('with-tv-qr',show);}
+  new MutationObserver(sync).observe(content,{childList:true});sync();
+})();
+</script></body></html>

@@ -24,6 +24,7 @@ function clearFrom(stage){
   const order=['prepared','fit','project','recover','compare'],i=order.indexOf(stage);
   for(const k of order.slice(i))state[k]=null;
   for(const [key,id] of [['prepared','prepare-output'],['fit','fit-output'],['project','project-output'],['recover','recover-output'],['compare','compare-output']])show(id,!!state[key]);
+  show('interpret-output',!!state.fit);show('interpret-await',!state.fit);
   if(i<=1)stopArt();buttons();
 }
 async function run(action,payload,render){
@@ -63,7 +64,7 @@ function frame(id,title,xlabel,ylabel,xb,yb,options={}){
 function bounds(values){let lo=Math.min(...values),hi=Math.max(...values),pad=(hi-lo)*.08||1;return [lo-pad,hi+pad];}
 function line(f,points,color,width=2){add(f.svg,'polyline',{points:points.map(([x,y])=>`${f.xp(x)},${f.yp(y)}`).join(' '),fill:'none',stroke:color,'stroke-width':width});}
 function variance(){if(!state.fit)return;let target=Math.min(100,Math.max(1,+$('variance-target').value||95))/100;let k=state.fit.cumulative.findIndex(v=>v+1e-12>=target)+1;if(!k)k=24;text('variance-reading',`The first ${k} components meet a ${pct(target)} variance target. They retain ${pct(state.fit.cumulative[k-1])}. Now compare report size and recovered measurements.`);}
-function fitted(f){show('fit-output');rows('variance-body',f.eigenvalues.map((v,i)=>[`PC${i+1}`,num(v,5),pct(f.fractions[i]),pct(f.cumulative[i])]));rows('loading-body',state.data.features.map((v,j)=>[v.label,...f.U[j].slice(0,3).map(x=>num(x,4))]));
+function fitted(f){show('fit-output');show('interpret-output');show('interpret-await',false);rows('variance-body',f.eigenvalues.map((v,i)=>[`PC${i+1}`,num(v,5),pct(f.fractions[i]),pct(f.cumulative[i])]));rows('loading-body',state.data.features.map((v,j)=>[v.label,...f.U[j].slice(0,3).map(x=>num(x,4))]));
   const scree=frame('scree-svg','Individual component variances','Component number','Variance',[1,24],[0,f.eigenvalues[0]*1.06],{xKind:'index'});line(scree,f.eigenvalues.map((v,i)=>[i+1,v]),'#218c99');
   f.eigenvalues.forEach((v,i)=>add(scree.svg,'circle',{cx:scree.xp(i+1),cy:scree.yp(v),r:3,fill:'#218c99'}));
   const cum=frame('cumulative-svg','Variance retained by first k components','Components retained, k','Total variance retained',[1,24],[0,100],{xKind:'index',yKind:'percent'});line(cum,f.cumulative.map((v,i)=>[i+1,Math.min(100,v*100)]),'#ae852d');
